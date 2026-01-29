@@ -1,1 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Projeto Reforma da Casa</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; margin: 20px; background:#f4f6f9; }
+table { border-collapse: collapse; width: 100%; background:white; }
+th, td { border:1px solid #ccc; padding:6px; text-align:center; }
+th { background:#2c3e50; color:white; }
+h1 { color:#2c3e50; }
+</style>
+</head>
+<body>
 
+<h1>Cronograma da Reforma</h1>
+
+<label>Data início do projeto:</label>
+<input type="date" id="inicioProjeto">
+
+<table id="tabela">
+<thead>
+<tr>
+<th>ID</th>
+<th>Tarefa</th>
+<th>Duração (dias)</th>
+<th>Predecessora</th>
+<th>Recurso 1</th>
+<th>Recurso 2</th>
+<th>Início</th>
+<th>Fim</th>
+<th>Custo</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<h2>Custo Total: R$ <span id="total">0</span></h2>
+
+<script>
+const recursos = {
+ "Eletricista":200,
+ "Pedreiro":180,
+ "Ajudante":100,
+ "Bombeiro":200,
+ "Gesseiro":150,
+ "Pintor":300,
+ "Marmoraria Flamengo":2000
+};
+
+const tarefas = [
+ {id:2, nome:"Demolição sala", dur:5, pred:null, r1:"Ajudante", r2:"Ajudante"},
+ {id:3, nome:"Retirada rodapé", dur:1, pred:null, r1:"Ajudante", r2:"Ajudante"},
+ {id:4, nome:"Retirada piso", dur:2, pred:3, r1:"Ajudante", r2:"Ajudante"},
+ {id:5, nome:"Contrapiso", dur:2, pred:4, r1:"Pedreiro", r2:"Ajudante"},
+ {id:6, nome:"Novo piso", dur:5, pred:5, r1:"Pedreiro", r2:"Ajudante"},
+ {id:10, nome:"Pintura", dur:7, pred:6, r1:"Pintor", r2:null},
+];
+
+document.getElementById("inicioProjeto").addEventListener("change", gerarProjeto);
+
+function gerarProjeto(){
+ const inicioBase = new Date(document.getElementById("inicioProjeto").value);
+ let total = 0;
+ const tbody = document.querySelector("#tabela tbody");
+ tbody.innerHTML="";
+
+ tarefas.forEach(t => {
+   let inicio = new Date(inicioBase);
+   if(t.pred){
+     const pred = tarefas.find(x => x.id == t.pred);
+     inicio = new Date(pred.fim);
+   }
+
+   let fim = new Date(inicio);
+   fim.setDate(fim.getDate() + t.dur);
+
+   t.inicio = inicio;
+   t.fim = fim;
+
+   let custo = t.dur * ((recursos[t.r1]||0) + (recursos[t.r2]||0));
+   if(t.r1==="Marmoraria Flamengo") custo = 2000;
+
+   total += custo;
+
+   tbody.innerHTML += `
+   <tr>
+   <td>${t.id}</td>
+   <td>${t.nome}</td>
+   <td>${t.dur}</td>
+   <td>${t.pred||"-"}</td>
+   <td>${t.r1||"-"}</td>
+   <td>${t.r2||"-"}</td>
+   <td>${inicio.toLocaleDateString()}</td>
+   <td>${fim.toLocaleDateString()}</td>
+   <td>R$ ${custo}</td>
+   </tr>`;
+ });
+
+ document.getElementById("total").innerText = total;
+}
+</script>
+
+</body>
+</html>
