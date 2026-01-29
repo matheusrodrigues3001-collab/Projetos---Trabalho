@@ -5,102 +5,137 @@
 <title>Projeto Reforma da Casa</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial; margin: 20px; background:#f4f6f9; }
-table { border-collapse: collapse; width: 100%; background:white; }
-th, td { border:1px solid #ccc; padding:6px; text-align:center; }
-th { background:#2c3e50; color:white; }
-h1 { color:#2c3e50; }
+body{font-family:Segoe UI;margin:20px;background:#f1f3f6}
+h1,h2{color:#2c3e50}
+table{border-collapse:collapse;width:100%;background:white;margin-bottom:20px}
+th,td{border:1px solid #ccc;padding:6px;text-align:center}
+th{background:#34495e;color:white}
+.critico{background:#ffcccc}
 </style>
 </head>
 <body>
 
-<h1>Cronograma da Reforma</h1>
+<h1>Gestão do Projeto — Reforma da Casa</h1>
 
-<label>Data início do projeto:</label>
-<input type="date" id="inicioProjeto">
+<label>Data de início:</label>
+<input type="date" id="dataInicio">
 
-<table id="tabela">
+<h2>Cronograma</h2>
+<table id="cronograma">
 <thead>
 <tr>
-<th>ID</th>
-<th>Tarefa</th>
-<th>Duração (dias)</th>
-<th>Predecessora</th>
-<th>Recurso 1</th>
-<th>Recurso 2</th>
-<th>Início</th>
-<th>Fim</th>
-<th>Custo</th>
+<th>ID</th><th>Tarefa</th><th>Duração</th><th>Predecessoras</th>
+<th>Recursos</th><th>Início</th><th>Fim</th><th>Custo</th>
 </tr>
 </thead>
 <tbody></tbody>
 </table>
 
-<h2>Custo Total: R$ <span id="total">0</span></h2>
+<h2>Custo Total: R$ <span id="totalProjeto">0</span></h2>
+
+<h2>Fluxo de Caixa</h2>
+<canvas id="fluxo"></canvas>
+
+<h2>Custo por Recurso</h2>
+<canvas id="recursosChart"></canvas>
+
+<h2>Gráfico de Gantt</h2>
+<canvas id="gantt"></canvas>
 
 <script>
 const recursos = {
- "Eletricista":200,
- "Pedreiro":180,
- "Ajudante":100,
- "Bombeiro":200,
- "Gesseiro":150,
- "Pintor":300,
- "Marmoraria Flamengo":2000
+ Eletricista:{custo:200,max:2},
+ Pedreiro:{custo:180,max:2},
+ Ajudante:{custo:100,max:2},
+ Bombeiro:{custo:200,max:1},
+ Gesseiro:{custo:150,max:1},
+ Pintor:{custo:300,max:2},
+ "Marmoraria Flamengo":{custo:2000,max:1}
 };
 
 const tarefas = [
- {id:2, nome:"Demolição sala", dur:5, pred:null, r1:"Ajudante", r2:"Ajudante"},
- {id:3, nome:"Retirada rodapé", dur:1, pred:null, r1:"Ajudante", r2:"Ajudante"},
- {id:4, nome:"Retirada piso", dur:2, pred:3, r1:"Ajudante", r2:"Ajudante"},
- {id:5, nome:"Contrapiso", dur:2, pred:4, r1:"Pedreiro", r2:"Ajudante"},
- {id:6, nome:"Novo piso", dur:5, pred:5, r1:"Pedreiro", r2:"Ajudante"},
- {id:10, nome:"Pintura", dur:7, pred:6, r1:"Pintor", r2:null},
+{id:2,nome:"Demolição sala",dur:5,pred:[],rec:["Ajudante","Ajudante"]},
+{id:3,nome:"Retirada rodapé",dur:1,pred:[],rec:["Ajudante","Ajudante"]},
+{id:4,nome:"Retirada piso",dur:2,pred:[3],rec:["Ajudante","Ajudante"]},
+{id:5,nome:"Contrapiso",dur:2,pred:[4],rec:["Pedreiro","Ajudante"]},
+{id:6,nome:"Novo piso",dur:5,pred:[5],rec:["Pedreiro","Ajudante"]},
+{id:8,nome:"Redistribuição elétrica",dur:5,pred:[6],rec:["Eletricista","Ajudante"]},
+{id:9,nome:"Novos pontos de luz",dur:3,pred:[8],rec:["Eletricista","Ajudante"]},
+{id:10,nome:"Pintura geral",dur:7,pred:[9],rec:["Pintor"]},
+{id:11,nome:"Acabamentos tomadas",dur:1,pred:[10],rec:["Eletricista"]},
+{id:12,nome:"Instalação luminárias",dur:1,pred:[10],rec:["Eletricista"]},
+{id:13,nome:"Entrega Sala",dur:0,pred:[11,12],rec:[]},
+{id:15,nome:"Demolição cozinha",dur:2,pred:[2],rec:["Ajudante","Ajudante"]},
+{id:22,nome:"Hidrossanitário",dur:3,pred:[15],rec:["Bombeiro","Ajudante"]},
+{id:23,nome:"Piso cozinha",dur:5,pred:[22],rec:["Pedreiro","Pedreiro"]},
+{id:24,nome:"Mármore",dur:1,pred:[23],rec:["Marmoraria Flamengo"]},
+{id:25,nome:"Gesso teto",dur:1,pred:[24],rec:["Gesseiro"]},
+{id:28,nome:"Pintura cozinha",dur:2,pred:[25],rec:["Pintor"]},
+{id:29,nome:"Instalação metais",dur:1,pred:[28],rec:["Bombeiro"]},
+{id:30,nome:"Luminárias cozinha",dur:1,pred:[28],rec:["Eletricista"]},
+{id:31,nome:"Tomadas cozinha",dur:1,pred:[28],rec:["Eletricista"]},
+{id:32,nome:"Entrega Cozinha",dur:0,pred:[29,30,31],rec:[]}
 ];
 
-document.getElementById("inicioProjeto").addEventListener("change", gerarProjeto);
+document.getElementById("dataInicio").addEventListener("change",gerarProjeto);
 
 function gerarProjeto(){
- const inicioBase = new Date(document.getElementById("inicioProjeto").value);
- let total = 0;
- const tbody = document.querySelector("#tabela tbody");
- tbody.innerHTML="";
+const inicioProjeto=new Date(document.getElementById("dataInicio").value);
+let total=0;
+let fluxoDatas={};
+let custoRecursos={};
+const tbody=document.querySelector("#cronograma tbody");
+tbody.innerHTML="";
 
- tarefas.forEach(t => {
-   let inicio = new Date(inicioBase);
-   if(t.pred){
-     const pred = tarefas.find(x => x.id == t.pred);
-     inicio = new Date(pred.fim);
-   }
+tarefas.forEach(t=>{
+ let inicio=new Date(inicioProjeto);
+ if(t.pred.length){
+   let datas=t.pred.map(p=>tarefas.find(x=>x.id==p).fim);
+   inicio=new Date(Math.max(...datas));
+ }
+ let fim=new Date(inicio); fim.setDate(fim.getDate()+t.dur);
+ t.inicio=inicio; t.fim=fim;
 
-   let fim = new Date(inicio);
-   fim.setDate(fim.getDate() + t.dur);
-
-   t.inicio = inicio;
-   t.fim = fim;
-
-   let custo = t.dur * ((recursos[t.r1]||0) + (recursos[t.r2]||0));
-   if(t.r1==="Marmoraria Flamengo") custo = 2000;
-
-   total += custo;
-
-   tbody.innerHTML += `
-   <tr>
-   <td>${t.id}</td>
-   <td>${t.nome}</td>
-   <td>${t.dur}</td>
-   <td>${t.pred||"-"}</td>
-   <td>${t.r1||"-"}</td>
-   <td>${t.r2||"-"}</td>
-   <td>${inicio.toLocaleDateString()}</td>
-   <td>${fim.toLocaleDateString()}</td>
-   <td>R$ ${custo}</td>
-   </tr>`;
+ let custo=0;
+ t.rec.forEach(r=>{
+   custo+=recursos[r].custo*t.dur;
+   custoRecursos[r]=(custoRecursos[r]||0)+recursos[r].custo*t.dur;
  });
 
- document.getElementById("total").innerText = total;
+ total+=custo;
+ let dia=inicio.toLocaleDateString();
+ fluxoDatas[dia]=(fluxoDatas[dia]||0)+custo;
+
+ tbody.innerHTML+=`<tr ${t.dur>=5?"class='critico'":""}>
+ <td>${t.id}</td><td>${t.nome}</td><td>${t.dur}</td>
+ <td>${t.pred.join(",")||"-"}</td>
+ <td>${t.rec.join(",")||"-"}</td>
+ <td>${inicio.toLocaleDateString()}</td>
+ <td>${fim.toLocaleDateString()}</td>
+ <td>R$ ${custo}</td></tr>`;
+});
+
+document.getElementById("totalProjeto").innerText=total;
+
+// Fluxo de caixa
+new Chart(document.getElementById("fluxo"),{
+type:"line",
+data:{labels:Object.keys(fluxoDatas),datasets:[{label:"Fluxo de Caixa",data:Object.values(fluxoDatas)}]}
+});
+
+// Custo por recurso
+new Chart(document.getElementById("recursosChart"),{
+type:"bar",
+data:{labels:Object.keys(custoRecursos),datasets:[{label:"Custo por Recurso",data:Object.values(custoRecursos)}]}
+});
+
+// Gantt
+new Chart(document.getElementById("gantt"),{
+type:"bar",
+data:{labels:tarefas.map(t=>t.nome),
+datasets:[{label:"Duração",data:tarefas.map(t=>t.dur)}]}
+});
 }
 </script>
-
 </body>
 </html>
