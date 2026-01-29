@@ -2,24 +2,81 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Projeto Reforma da Casa</title>
+<title>Planejamento da Reforma</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body{font-family:Segoe UI;margin:20px;background:#f1f3f6}
-h1,h2{color:#2c3e50}
-table{border-collapse:collapse;width:100%;background:white;margin-bottom:20px}
-th,td{border:1px solid #ccc;padding:6px;text-align:center}
-th{background:#34495e;color:white}
-.critico{background:#ffcccc}
+body{
+    font-family: 'Segoe UI', sans-serif;
+    margin:0;
+    background:#eef1f5;
+}
+header{
+    background:#1f2d3d;
+    color:white;
+    padding:15px 25px;
+    font-size:20px;
+    font-weight:bold;
+}
+.container{padding:20px}
+.card{
+    background:white;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.08);
+    padding:15px;
+    margin-bottom:20px;
+}
+h2{margin-top:0;color:#1f2d3d}
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+}
+th{
+    background:#2f4054;
+    color:white;
+    padding:8px;
+}
+td{
+    border-bottom:1px solid #ddd;
+    padding:6px;
+    text-align:center;
+}
+tr:hover{background:#f2f6fc}
+.critico{background:#ffd6d6 !important;}
+.kpis{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+.kpi{
+    background:#1f2d3d;
+    color:white;
+    padding:15px;
+    border-radius:8px;
+    text-align:center;
+    font-size:18px;
+}
+canvas{margin-top:10px}
 </style>
 </head>
 <body>
 
-<h1>Gestão do Projeto — Reforma da Casa</h1>
+<header>📊 Gestão do Projeto — Reforma da Casa</header>
 
-<label>Data de início:</label>
+<div class="container">
+
+<div class="card">
+<label><b>Data de Início do Projeto:</b></label>
 <input type="date" id="dataInicio">
+</div>
 
+<div class="kpis">
+<div class="kpi">💰 Custo Total<br>R$ <span id="totalProjeto">0</span></div>
+<div class="kpi">📅 Duração Total<br><span id="duracaoTotal">0</span> dias</div>
+<div class="kpi">👷 Recursos Usados<br><span id="qtdRecursos">0</span></div>
+</div>
+
+<div class="card">
 <h2>Cronograma</h2>
 <table id="cronograma">
 <thead>
@@ -30,60 +87,40 @@ th{background:#34495e;color:white}
 </thead>
 <tbody></tbody>
 </table>
+</div>
 
-<h2>Custo Total: R$ <span id="totalProjeto">0</span></h2>
+<div class="card"><h2>Fluxo de Caixa</h2><canvas id="fluxo"></canvas></div>
+<div class="card"><h2>Custo por Recurso</h2><canvas id="recursosChart"></canvas></div>
+<div class="card"><h2>Gráfico de Gantt</h2><canvas id="gantt"></canvas></div>
 
-<h2>Fluxo de Caixa</h2>
-<canvas id="fluxo"></canvas>
-
-<h2>Custo por Recurso</h2>
-<canvas id="recursosChart"></canvas>
-
-<h2>Gráfico de Gantt</h2>
-<canvas id="gantt"></canvas>
+</div>
 
 <script>
-const recursos = {
- Eletricista:{custo:200,max:2},
- Pedreiro:{custo:180,max:2},
- Ajudante:{custo:100,max:2},
- Bombeiro:{custo:200,max:1},
- Gesseiro:{custo:150,max:1},
- Pintor:{custo:300,max:2},
- "Marmoraria Flamengo":{custo:2000,max:1}
+const recursos={
+Eletricista:{custo:200},Pedreiro:{custo:180},Ajudante:{custo:100},
+Bombeiro:{custo:200},Gesseiro:{custo:150},Pintor:{custo:300},
+"Marmoraria Flamengo":{custo:2000}
 };
 
-const tarefas = [
-{id:2,nome:"Demolição sala",dur:5,pred:[],rec:["Ajudante","Ajudante"]},
-{id:3,nome:"Retirada rodapé",dur:1,pred:[],rec:["Ajudante","Ajudante"]},
-{id:4,nome:"Retirada piso",dur:2,pred:[3],rec:["Ajudante","Ajudante"]},
-{id:5,nome:"Contrapiso",dur:2,pred:[4],rec:["Pedreiro","Ajudante"]},
-{id:6,nome:"Novo piso",dur:5,pred:[5],rec:["Pedreiro","Ajudante"]},
-{id:8,nome:"Redistribuição elétrica",dur:5,pred:[6],rec:["Eletricista","Ajudante"]},
-{id:9,nome:"Novos pontos de luz",dur:3,pred:[8],rec:["Eletricista","Ajudante"]},
-{id:10,nome:"Pintura geral",dur:7,pred:[9],rec:["Pintor"]},
-{id:11,nome:"Acabamentos tomadas",dur:1,pred:[10],rec:["Eletricista"]},
-{id:12,nome:"Instalação luminárias",dur:1,pred:[10],rec:["Eletricista"]},
-{id:13,nome:"Entrega Sala",dur:0,pred:[11,12],rec:[]},
-{id:15,nome:"Demolição cozinha",dur:2,pred:[2],rec:["Ajudante","Ajudante"]},
+const tarefas=[
+{id:2,nome:"Demolição Sala",dur:5,pred:[],rec:["Ajudante","Ajudante"]},
+{id:4,nome:"Retirada Piso Sala",dur:2,pred:[2],rec:["Ajudante","Ajudante"]},
+{id:5,nome:"Contrapiso Sala",dur:2,pred:[4],rec:["Pedreiro","Ajudante"]},
+{id:6,nome:"Novo Piso Sala",dur:5,pred:[5],rec:["Pedreiro","Ajudante"]},
+{id:10,nome:"Pintura Sala",dur:7,pred:[6],rec:["Pintor"]},
+{id:15,nome:"Demolição Cozinha",dur:2,pred:[2],rec:["Ajudante","Ajudante"]},
 {id:22,nome:"Hidrossanitário",dur:3,pred:[15],rec:["Bombeiro","Ajudante"]},
-{id:23,nome:"Piso cozinha",dur:5,pred:[22],rec:["Pedreiro","Pedreiro"]},
+{id:23,nome:"Piso Cozinha",dur:5,pred:[22],rec:["Pedreiro","Pedreiro"]},
 {id:24,nome:"Mármore",dur:1,pred:[23],rec:["Marmoraria Flamengo"]},
-{id:25,nome:"Gesso teto",dur:1,pred:[24],rec:["Gesseiro"]},
-{id:28,nome:"Pintura cozinha",dur:2,pred:[25],rec:["Pintor"]},
-{id:29,nome:"Instalação metais",dur:1,pred:[28],rec:["Bombeiro"]},
-{id:30,nome:"Luminárias cozinha",dur:1,pred:[28],rec:["Eletricista"]},
-{id:31,nome:"Tomadas cozinha",dur:1,pred:[28],rec:["Eletricista"]},
-{id:32,nome:"Entrega Cozinha",dur:0,pred:[29,30,31],rec:[]}
+{id:28,nome:"Pintura Cozinha",dur:2,pred:[24],rec:["Pintor"]}
 ];
 
 document.getElementById("dataInicio").addEventListener("change",gerarProjeto);
 
 function gerarProjeto(){
-const inicioProjeto=new Date(document.getElementById("dataInicio").value);
-let total=0;
-let fluxoDatas={};
-let custoRecursos={};
+let inicioProjeto=new Date(document.getElementById("dataInicio").value);
+let total=0,durTotal=0;
+let fluxo={},custoRec={};
 const tbody=document.querySelector("#cronograma tbody");
 tbody.innerHTML="";
 
@@ -94,46 +131,42 @@ tarefas.forEach(t=>{
    inicio=new Date(Math.max(...datas));
  }
  let fim=new Date(inicio); fim.setDate(fim.getDate()+t.dur);
- t.inicio=inicio; t.fim=fim;
+ t.fim=fim; durTotal=Math.max(durTotal,(fim-inicioProjeto)/(1000*3600*24));
 
  let custo=0;
  t.rec.forEach(r=>{
    custo+=recursos[r].custo*t.dur;
-   custoRecursos[r]=(custoRecursos[r]||0)+recursos[r].custo*t.dur;
+   custoRec[r]=(custoRec[r]||0)+recursos[r].custo*t.dur;
  });
 
  total+=custo;
  let dia=inicio.toLocaleDateString();
- fluxoDatas[dia]=(fluxoDatas[dia]||0)+custo;
+ fluxo[dia]=(fluxo[dia]||0)+custo;
 
  tbody.innerHTML+=`<tr ${t.dur>=5?"class='critico'":""}>
- <td>${t.id}</td><td>${t.nome}</td><td>${t.dur}</td>
- <td>${t.pred.join(",")||"-"}</td>
- <td>${t.rec.join(",")||"-"}</td>
- <td>${inicio.toLocaleDateString()}</td>
- <td>${fim.toLocaleDateString()}</td>
- <td>R$ ${custo}</td></tr>`;
+<td>${t.id}</td><td>${t.nome}</td><td>${t.dur}</td>
+<td>${t.pred.join(",")||"-"}</td>
+<td>${t.rec.join(",")}</td>
+<td>${inicio.toLocaleDateString()}</td>
+<td>${fim.toLocaleDateString()}</td>
+<td>R$ ${custo}</td></tr>`;
 });
 
-document.getElementById("totalProjeto").innerText=total;
+totalProjeto.innerText=total;
+duracaoTotal.innerText=Math.round(durTotal);
+qtdRecursos.innerText=Object.keys(custoRec).length;
 
-// Fluxo de caixa
-new Chart(document.getElementById("fluxo"),{
+new Chart(fluxo,{
 type:"line",
-data:{labels:Object.keys(fluxoDatas),datasets:[{label:"Fluxo de Caixa",data:Object.values(fluxoDatas)}]}
+data:{labels:Object.keys(fluxo),datasets:[{label:"Fluxo de Caixa",data:Object.values(fluxo)}]}
 });
-
-// Custo por recurso
-new Chart(document.getElementById("recursosChart"),{
+new Chart(recursosChart,{
 type:"bar",
-data:{labels:Object.keys(custoRecursos),datasets:[{label:"Custo por Recurso",data:Object.values(custoRecursos)}]}
+data:{labels:Object.keys(custoRec),datasets:[{label:"Custo por Recurso",data:Object.values(custoRec)}]}
 });
-
-// Gantt
-new Chart(document.getElementById("gantt"),{
+new Chart(gantt,{
 type:"bar",
-data:{labels:tarefas.map(t=>t.nome),
-datasets:[{label:"Duração",data:tarefas.map(t=>t.dur)}]}
+data:{labels:tarefas.map(t=>t.nome),datasets:[{label:"Duração (dias)",data:tarefas.map(t=>t.dur)}]}
 });
 }
 </script>
