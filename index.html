@@ -5,58 +5,17 @@
 <title>Planejamento da Reforma</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body{
-    font-family: 'Segoe UI', sans-serif;
-    margin:0;
-    background:#eef1f5;
-}
-header{
-    background:#1f2d3d;
-    color:white;
-    padding:15px 25px;
-    font-size:20px;
-    font-weight:bold;
-}
+body{font-family:Segoe UI;margin:0;background:#eef1f5}
+header{background:#1f2d3d;color:white;padding:15px 25px;font-size:20px;font-weight:bold}
 .container{padding:20px}
-.card{
-    background:white;
-    border-radius:10px;
-    box-shadow:0 4px 10px rgba(0,0,0,0.08);
-    padding:15px;
-    margin-bottom:20px;
-}
+.card{background:white;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.08);padding:15px;margin-bottom:20px}
 h2{margin-top:0;color:#1f2d3d}
-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:14px;
-}
-th{
-    background:#2f4054;
-    color:white;
-    padding:8px;
-}
-td{
-    border-bottom:1px solid #ddd;
-    padding:6px;
-    text-align:center;
-}
-tr:hover{background:#f2f6fc}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#2f4054;color:white;padding:8px}
+td{border-bottom:1px solid #ddd;padding:6px;text-align:center}
 .critico{background:#ffd6d6 !important;}
-.kpis{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:15px;
-}
-.kpi{
-    background:#1f2d3d;
-    color:white;
-    padding:15px;
-    border-radius:8px;
-    text-align:center;
-    font-size:18px;
-}
-canvas{margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.kpi{background:#1f2d3d;color:white;padding:15px;border-radius:8px;text-align:center;font-size:18px}
 </style>
 </head>
 <body>
@@ -77,7 +36,7 @@ canvas{margin-top:10px}
 </div>
 
 <div class="card">
-<h2>Cronograma</h2>
+<h2>Cronograma Completo</h2>
 <table id="cronograma">
 <thead>
 <tr>
@@ -97,30 +56,49 @@ canvas{margin-top:10px}
 
 <script>
 const recursos={
-Eletricista:{custo:200},Pedreiro:{custo:180},Ajudante:{custo:100},
-Bombeiro:{custo:200},Gesseiro:{custo:150},Pintor:{custo:300},
-"Marmoraria Flamengo":{custo:2000}
+Eletricista:200,Pedreiro:180,Ajudante:100,Bombeiro:200,
+Gesseiro:150,Pintor:300,"Marmoraria Flamengo":2000
 };
 
 const tarefas=[
-{id:2,nome:"Demolição Sala",dur:5,pred:[],rec:["Ajudante","Ajudante"]},
-{id:4,nome:"Retirada Piso Sala",dur:2,pred:[2],rec:["Ajudante","Ajudante"]},
-{id:5,nome:"Contrapiso Sala",dur:2,pred:[4],rec:["Pedreiro","Ajudante"]},
-{id:6,nome:"Novo Piso Sala",dur:5,pred:[5],rec:["Pedreiro","Ajudante"]},
-{id:10,nome:"Pintura Sala",dur:7,pred:[6],rec:["Pintor"]},
-{id:15,nome:"Demolição Cozinha",dur:2,pred:[2],rec:["Ajudante","Ajudante"]},
-{id:22,nome:"Hidrossanitário",dur:3,pred:[15],rec:["Bombeiro","Ajudante"]},
-{id:23,nome:"Piso Cozinha",dur:5,pred:[22],rec:["Pedreiro","Pedreiro"]},
-{id:24,nome:"Mármore",dur:1,pred:[23],rec:["Marmoraria Flamengo"]},
-{id:28,nome:"Pintura Cozinha",dur:2,pred:[24],rec:["Pintor"]}
+{id:2,nome:"Demolição de alvenaria (Sala)",dur:5,pred:[],rec:[["Ajudante",2]]},
+{id:3,nome:"Retirada de rodapé",dur:1,pred:[],rec:[["Ajudante",2]]},
+{id:4,nome:"Retirada de todo o piso (Sala)",dur:2,pred:[3],rec:[["Ajudante",2]]},
+{id:5,nome:"Reparo e nivelamento contrapiso (Sala)",dur:2,pred:[3,4],rec:[["Pedreiro",1],["Ajudante",1]]},
+{id:6,nome:"Instalação de novo piso (Sala)",dur:5,pred:[5],rec:[["Pedreiro",1],["Ajudante",1]]},
+{id:7,nome:"Instalação de rodapé",dur:1,pred:[6],rec:[["Pedreiro",1]]},
+{id:8,nome:"Redistribuição elétrica (Sala)",dur:5,pred:[6],rec:[["Eletricista",1],["Ajudante",1]]},
+{id:9,nome:"Criação novos pontos de luz (Sala)",dur:3,pred:[8],rec:[["Eletricista",1],["Ajudante",1]]},
+{id:10,nome:"Pintura geral (Sala)",dur:7,pred:[9],rec:[["Pintor",1]]},
+{id:11,nome:"Acabamentos de tomadas (Sala)",dur:1,pred:[10],rec:[["Eletricista",1]]},
+{id:12,nome:"Instalação luminárias (Sala)",dur:1,pred:[10],rec:[["Eletricista",1]]},
+{id:13,nome:"Entrega da Sala",dur:0,pred:[11,12],rec:[]},
+
+{id:15,nome:"Demolição de alvenaria (Cozinha)",dur:2,pred:[2],rec:[["Ajudante",2]]},
+{id:16,nome:"Retirada mármores e metais",dur:1,pred:[15],rec:[["Ajudante",2]]},
+{id:17,nome:"Retirada de todo piso (Cozinha)",dur:2,pred:[16],rec:[["Ajudante",2]]},
+{id:18,nome:"Retirada revestimento paredes",dur:2,pred:[16],rec:[["Pedreiro",1],["Ajudante",1]]},
+{id:19,nome:"Reparo contrapiso (Cozinha)",dur:2,pred:[17,18],rec:[["Pedreiro",1],["Ajudante",1]]},
+{id:20,nome:"Redistribuição elétrica (Cozinha)",dur:1,pred:[19],rec:[["Eletricista",1],["Ajudante",1]]},
+{id:21,nome:"Quadro de distribuição elétrica",dur:1,pred:[19],rec:[["Eletricista",1],["Ajudante",1]]},
+{id:22,nome:"Redistribuição hidrossanitário",dur:3,pred:[20,21],rec:[["Bombeiro",1],["Ajudante",1]]},
+{id:23,nome:"Instalação novo piso (Cozinha)",dur:5,pred:[22],rec:[["Pedreiro",2],["Ajudante",1]]},
+{id:24,nome:"Instalação mármores e granitos",dur:1,pred:[23],rec:[["Marmoraria Flamengo",1]]},
+{id:25,nome:"Rebaixar teto",dur:1,pred:[24],rec:[["Gesseiro",1]]},
+{id:26,nome:"Instalação revestimentos paredes",dur:5,pred:[25],rec:[["Pedreiro",1],["Ajudante",1]]},
+{id:27,nome:"Novos pontos de luz (Cozinha)",dur:1,pred:[26],rec:[["Eletricista",1],["Ajudante",1]]},
+{id:28,nome:"Pintura teto e porta",dur:2,pred:[27],rec:[["Pintor",1]]},
+{id:29,nome:"Instalação metais",dur:1,pred:[28],rec:[["Bombeiro",1]]},
+{id:30,nome:"Instalação luminárias (Cozinha)",dur:1,pred:[28],rec:[["Eletricista",1]]},
+{id:31,nome:"Acabamentos tomadas (Cozinha)",dur:1,pred:[28],rec:[["Eletricista",1]]},
+{id:32,nome:"Entrega Cozinha e Área Serviço",dur:0,pred:[29,30,31],rec:[]}
 ];
 
 document.getElementById("dataInicio").addEventListener("change",gerarProjeto);
 
 function gerarProjeto(){
-let inicioProjeto=new Date(document.getElementById("dataInicio").value);
-let total=0,durTotal=0;
-let fluxo={},custoRec={};
+let inicioProjeto=new Date(dataInicio.value);
+let total=0,durTotal=0,fluxo={},custoRec={};
 const tbody=document.querySelector("#cronograma tbody");
 tbody.innerHTML="";
 
@@ -131,12 +109,14 @@ tarefas.forEach(t=>{
    inicio=new Date(Math.max(...datas));
  }
  let fim=new Date(inicio); fim.setDate(fim.getDate()+t.dur);
- t.fim=fim; durTotal=Math.max(durTotal,(fim-inicioProjeto)/(1000*3600*24));
+ t.fim=fim;
+ durTotal=Math.max(durTotal,(fim-inicioProjeto)/(1000*3600*24));
 
  let custo=0;
- t.rec.forEach(r=>{
-   custo+=recursos[r].custo*t.dur;
-   custoRec[r]=(custoRec[r]||0)+recursos[r].custo*t.dur;
+ t.rec.forEach(([r,q])=>{
+   let c=(r==="Marmoraria Flamengo")?2000:recursos[r]*t.dur*q;
+   custo+=c;
+   custoRec[r]=(custoRec[r]||0)+c;
  });
 
  total+=custo;
@@ -146,7 +126,7 @@ tarefas.forEach(t=>{
  tbody.innerHTML+=`<tr ${t.dur>=5?"class='critico'":""}>
 <td>${t.id}</td><td>${t.nome}</td><td>${t.dur}</td>
 <td>${t.pred.join(",")||"-"}</td>
-<td>${t.rec.join(",")}</td>
+<td>${t.rec.map(r=>r[0]+"["+r[1]+"]").join(",")||"-"}</td>
 <td>${inicio.toLocaleDateString()}</td>
 <td>${fim.toLocaleDateString()}</td>
 <td>R$ ${custo}</td></tr>`;
@@ -156,18 +136,9 @@ totalProjeto.innerText=total;
 duracaoTotal.innerText=Math.round(durTotal);
 qtdRecursos.innerText=Object.keys(custoRec).length;
 
-new Chart(fluxo,{
-type:"line",
-data:{labels:Object.keys(fluxo),datasets:[{label:"Fluxo de Caixa",data:Object.values(fluxo)}]}
-});
-new Chart(recursosChart,{
-type:"bar",
-data:{labels:Object.keys(custoRec),datasets:[{label:"Custo por Recurso",data:Object.values(custoRec)}]}
-});
-new Chart(gantt,{
-type:"bar",
-data:{labels:tarefas.map(t=>t.nome),datasets:[{label:"Duração (dias)",data:tarefas.map(t=>t.dur)}]}
-});
+new Chart(fluxo,{type:"line",data:{labels:Object.keys(fluxo),datasets:[{label:"Fluxo de Caixa",data:Object.values(fluxo)}]}});
+new Chart(recursosChart,{type:"bar",data:{labels:Object.keys(custoRec),datasets:[{label:"Custo por Recurso",data:Object.values(custoRec)}]}});
+new Chart(gantt,{type:"bar",data:{labels:tarefas.map(t=>t.nome),datasets:[{label:"Duração (dias)",data:tarefas.map(t=>t.dur)}]}});
 }
 </script>
 </body>
